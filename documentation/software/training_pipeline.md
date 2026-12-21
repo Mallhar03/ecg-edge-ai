@@ -2,6 +2,8 @@
 
 The software training pipeline is implemented in PyTorch and handles data loading, loss formulation, learning rate scheduling, validation, and post-training threshold optimization.
 
+> Training techniques and validation metrics are experimental engineering details, not evidence of clinical effectiveness. This prototype is not for patient-care use. Keep the final test set independent: tune thresholds and select checkpoints on validation data only, then report test results once with the exact patient/record split and per-class support.
+
 ---
 
 ## 1. Loss Formulation
@@ -32,7 +34,7 @@ $$\mathcal{L}_c = - \left[ w_c \cdot y_c \log(\sigma(z_c)) + (1 - y_c) \log(1 - 
    - Default initial learning rate: $\eta = 1.0 \times 10^{-3}$, min learning rate: $\eta_{\min} = 1.0 \times 10^{-6}$.
 
 3. **Early Stopping**:
-   - Monitors macro-average F1 on the independent patient validation split with patience of 10 epochs.
+   - Monitors macro-average F1 on the configured validation split with patience of 10 epochs. Verify the exact validation records and cache provenance for each run.
 
 ---
 
@@ -41,3 +43,5 @@ $$\mathcal{L}_c = - \left[ w_c \cdot y_c \log(\sigma(z_c)) + (1 - y_c) \log(1 - 
 Rather than applying a fixed binary decision threshold ($t = 0.5$) across all classes, the trainer performs a post-training sweep across validation probabilities:
 $$t_c^* = \arg\max_{t \in [0.01, 0.99]} \text{F1}_c(t)$$
 These optimal thresholds are saved to `optimal_thresholds.json` and bundled directly inside model checkpoints.
+
+Threshold optimization can overfit the validation set. Preserve the selected thresholds before final testing, report sensitivity, specificity, precision, F1, confusion matrices, and class support per patient/record, and include uncertainty estimates where appropriate. Do not tune against a test set or describe synthetic/noise stress checks as clinical validation.

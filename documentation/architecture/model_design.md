@@ -50,7 +50,7 @@ This provides non-linear hierarchical feature extraction while adding minimal to
 ### Squeeze-and-Excitation (SE) 1D Channel Attention
 Learns per-channel calibration weights for each branch:
 $$\mathbf{s} = \sigma\left(\mathbf{W}_2 \cdot \text{ReLU}(\mathbf{W}_1 \cdot \text{AdaptiveAvgPool1D}(\mathbf{x}))\right)$$
-With a reduction ratio $r=4$, this dynamically focuses attention on the most clinically discriminative channels.
+With a reduction ratio $r=4$, this dynamically reweights learned feature channels.
 
 ### Dual Pooling Strategy
 Standard CNNs typically employ only average pooling or only max pooling. Here, both are computed and concatenated:
@@ -75,4 +75,4 @@ These scalar ratios are concatenated directly into the dense classification head
 | SE Attention Blocks (x3) | $(32, 32)$ | $(32, 32)$ | 1,536 | 1,536 |
 | Dense Classifier (FC1) | $(3074)$ | $(64)$ | 196,736 | 196,736 |
 | Output Layer (FC2) | $(64)$ | $(5)$ | 325 | 325 |
-| **Total Architecture** | | | **~215k params** | **< 220 KB (fits entirely in STM32H7 SRAM)** |
+| **Total Architecture** | | | **~215k params (configuration-dependent)** | **Measure the exported artifact for the exact build** |
