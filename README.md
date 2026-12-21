@@ -29,7 +29,7 @@ flowchart LR
 - **Evaluation Target**: Patient-disjoint and external-dataset testing are goals. Verify exact record identities, labels, preprocessing, threshold provenance, and test-set independence for every reported result.
 - **Dual-Lead & Timing Fusion**: The model is designed to combine two-lead morphology with pre-RR and post-RR features; classification performance is not established by this architecture description.
 - **Deployment Target**: Arduino Giga R1 / STM32H7 is a development target. Model size, latency, memory use, and hardware performance require reproducible measurements on the target device.
-- **Bit-Exact Golden Vector Verification**: Automated C++ test harness testing firmware inference against PyTorch / Brevitas golden vectors.
+- **Golden-Vector Harness (Experimental)**: A host C++ harness runs selected vectors, but its current pass rule accepts either a matching predicted class or a maximum logit error below 0.25. A reported pass count does not establish bit-exact agreement or classification accuracy.
 - **External Data Limitation**: The supplied INCART, NSTDB, and VFDB CSVs contain ECG signal columns but no aligned ground-truth labels. They cannot establish classification accuracy; the current evaluation CLI evaluates the configured MIT-BIH split only.
 
 ---

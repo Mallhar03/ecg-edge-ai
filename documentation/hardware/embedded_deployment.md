@@ -36,4 +36,4 @@ flowchart TD
 2. `firmware/firmware/adc_acquisition.cpp` & `adc_acquisition.h`: 16-bit ADC sampling using STM32 AdvancedADC DMA @ 360 Hz with 810.5-cycle settling time.
 3. `firmware/firmware/inference.cpp` & `inference.h`: Embedded INT8 multi-scale 1D-CNN inference engine ($k=3, 5, 7$), BatchNorm, SE channel attention, dual-pooling, and auxiliary RR timing ratio fusion executing against `weights.h`.
 4. `firmware/firmware/signal_diagnostics.cpp` & `signal_diagnostics.h`: Diagnostic reporting and CSV telemetry streaming.
-5. `firmware/tests/test_inference_golden.cpp` & `firmware/tests/golden_vectors/golden_vectors.h`: Bit-exact host C++ test harness validating C++ inference against PyTorch / Brevitas golden vectors.
+5. `firmware/tests/test_inference_golden.cpp` & `firmware/tests/golden_vectors/golden_vectors.h`: Experimental host C++ golden-vector harness. Its current pass condition accepts either a matching predicted class or a maximum logit error below 0.25, so a passing count does not establish bit-exact agreement or classification accuracy.
