@@ -14,7 +14,7 @@ The primary target platform is the **Arduino Giga R1 WiFi**, powered by the high
 | ADC Resolution | 16-bit SAR ADC (configured for ECG acquisition @ 360 Hz) |
 | Inference Target Core | Cortex-M7 Core (CMSIS-NN integer SIMD instructions) |
 | Latency Budget | < 10 ms per 256-sample window (Sampling interval = 2.77 ms) |
-| Model Footprint | ~45 KB Flash (weights) + ~25 KB RAM (working activation buffers) |
+| Model Footprint | Not established; measure the exported artifact and runtime buffers on the target build |
 
 ---
 
@@ -24,7 +24,7 @@ The primary target platform is the **Arduino Giga R1 WiFi**, powered by the high
 flowchart TD
     A[Hardware Timer<br>360 Hz Interrupt] --> B[16-Bit ADC Read<br>Analog Lead II Pin]
     B --> C[Circular Buffer<br>256 Samples]
-    C --> D{Peak Detected?<br>Real-Time Threshold}
+    C --> D{Peak Detected?<br>QRS threshold}
     D -- Yes --> E[Extract 256-Sample<br>Aligned Window]
     E --> F[Integer INT8 CNN<br>Cortex-M7 SIMD Engine]
     F --> G[Multi-Label Prediction<br>5-Class Arrhythmia Output]
@@ -32,7 +32,7 @@ flowchart TD
 ```
 
 ### Key Firmware Modules in `firmware/`:
-1. `firmware/firmware/firmware.ino`: Main sketch with real-time Pan-Tompkins QRS detector (dynamic thresholding, derivative, squaring, moving window integrator, and refractory blanking), circular buffer, Z-score normalization, INT8 quantization, and inference execution.
+1. `firmware/firmware/firmware.ino`: Main sketch with a Pan-Tompkins-style QRS detector (dynamic thresholding, derivative, squaring, moving window integrator, and refractory blanking), circular buffer, Z-score normalization, INT8 quantization, and inference execution. Target timing has not been established here.
 2. `firmware/firmware/adc_acquisition.cpp` & `adc_acquisition.h`: 16-bit ADC sampling using STM32 AdvancedADC DMA @ 360 Hz with 810.5-cycle settling time.
 3. `firmware/firmware/inference.cpp` & `inference.h`: Embedded INT8 multi-scale 1D-CNN inference engine ($k=3, 5, 7$), BatchNorm, SE channel attention, dual-pooling, and auxiliary RR timing ratio fusion executing against `weights.h`.
 4. `firmware/firmware/signal_diagnostics.cpp` & `signal_diagnostics.h`: Diagnostic reporting and CSV telemetry streaming.

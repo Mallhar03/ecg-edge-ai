@@ -1,35 +1,27 @@
-# Clinical Classification & AAMI EC57 Standard
+# Project Label Mapping & AAMI EC57 Review
 
-In clinical electrocardiography, raw beat annotations must be organized into clinically actionable diagnostic categories. This project adheres strictly to the **Association for the Advancement of Medical Instrumentation (AAMI) EC57 standard**.
+> **This project is not clinically validated and must not be used to guide patient care.** The descriptions on this page are a software-validation checklist, not clinical advice.
 
----
+The project uses five internal output labels (`Normal`, `Supraventricular`, `Ventricular`, `Bundle_Branch_Block`, `Paced_Other`). The implementation and historical descriptions have **not** been independently verified as an AAMI EC57-compliant taxonomy. Do not describe the model as EC57-compliant, or interpret its output labels as diagnoses, until the mapping has been reviewed against the applicable standard and source annotations.
 
-## 1. Five-Class Mapping Schema
+## Required label-map review
 
-All MIT-BIH Arrhythmia Database annotation symbols are explicitly mapped to 5 standard classes:
+Before reporting results:
 
-| Class Name | AAMI Class | MIT-BIH Symbols Included | Description & Clinical Severity |
-|---|---|---|---|
-| **Normal** | **N** | `N`, `.` | Normal sinus rhythm and sinus bradycardia/tachycardia. Baseline healthy rhythm. |
-| **Supraventricular** | **S** | `A`, `a`, `J`, `S`, `e`, `j` | Atrial and nodal ectopic beats (Premature Atrial Contractions, Junctional beats). High risk of atrial fibrillation. |
-| **Ventricular** | **V** | `V`, `F` | Premature Ventricular Contractions (PVCs) and Ventricular Fusion beats. Life-threatening; high risk of Ventricular Tachycardia and Fibrillation. |
-| **Bundle Branch Block** | **N / BBB** | `L`, `R` | Left and Right Bundle Branch Block. Intraventricular conduction delay and structural heart disease. |
-| **Paced / Other** | **Q** | `!`, `/`, `f`, `Q` | Pacemaker rhythms, paced fusion beats, and unclassifiable waveforms. |
+1. Define the intended task and whether each example is a beat, rhythm, or recording.
+2. Record the exact annotation symbols included in each output class, excluded symbols, and how ambiguous or multiple annotations are handled.
+3. Check that mapping against an authoritative copy of the applicable AAMI EC57 requirements and the dataset's annotation documentation.
+4. Add tests for every included, excluded, and unmapped symbol. Unmapped annotations must not silently become a normal label.
+5. Report class support and exclusions by patient/record, including classes absent from a split.
 
----
+## Patient independence and leakage checks
 
-## 2. Preventing Common Pitfalls & Data Leakage
+Do not assume that a split is patient-disjoint because a configuration or document names it so. For each experiment, save and review the exact record/subject IDs assigned to training, validation, and test. Confirm that:
 
-### Inter-Patient vs. Intra-Patient Splitting
-- **The Solution**: We strictly enforce **inter-patient splitting** based on the canonical *Chazal et al. (2004)* benchmark:
-  - **Excluded Records**: Records `102`, `104`, `107`, and `217` are explicitly excluded as mandated by AAMI EC57 because they contain paced beats.
-  - **DS1 (Training & Validation Set - 22 records)**: `101`, `106`, `108`, `109`, `112`, `114`, `115`, `116`, `118`, `119`, `122`, `124`, `201`, `203`, `205`, `207`, `208`, `209`, `215`, `220`, `223`, `230`.
-  - **DS2 (Independent Test Set - 22 records)**: `100`, `103`, `105`, `111`, `113`, `117`, `121`, `123`, `200`, `202`, `210`, `212`, `213`, `214`, `219`, `221`, `222`, `228`, `231`, `232`, `233`, `234`.
+- no patient appears in more than one partition;
+- preprocessing statistics are fitted on training data only;
+- augmentation is applied only to training data;
+- thresholds and model choices are selected using training/validation data, never the final test set; and
+- the final test partition is evaluated once after the protocol is fixed.
 
-### Eliminating Silent Fallbacks
-- Prior implementations erroneously fell back to labeling unmapped beats as `Normal`. This caused over **14,900 dangerous beats** (7,130 PVCs and 7,028 paced beats) to contaminate the Normal training distribution.
-- In this implementation, every beat is explicitly mapped, and unmapped artifacts produce an all-zero vector and are discarded from training.
-
-### Global Normalization Consistency
-- Global mean ($\mu_{\text{train}}$) and standard deviation ($\sigma_{\text{train}}$) are computed **strictly from the training records**.
-- These exact scalars are reused for normalizing the validation and test sets to prevent distributional data leakage.
+Historical split descriptions, metrics, and numeric claims in older project materials are not evidence of these checks having passed. Reproduce the protocol and preserve machine-readable split manifests before relying on them.

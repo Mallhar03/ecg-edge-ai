@@ -1,6 +1,6 @@
 # System Architecture Overview
 
-The system implements an end-to-end, clinically rigorous pipeline for real-time cardiac arrhythmia detection on edge microcontrollers and hardware accelerators.
+The project is an experimental pipeline for ECG classification and edge-hardware development. It is not clinically validated and must not be used for diagnosis, treatment, triage, or patient-care decisions.
 
 ```mermaid
 flowchart TD
@@ -8,7 +8,7 @@ flowchart TD
     B --> C[Fixed Windowing<br>256 Samples / 711ms]
     C --> D[Patient-Level Split<br>Train / Val / Test]
     D --> E[Multi-Scale 1D-CNN<br>FP32 Baseline Training]
-    E --> F[Sensitivity-Preserving QAT<br>INT8 Quantization via Brevitas]
+    E --> F[Experimental INT8 QAT<br>Brevitas]
     F --> G[Per-Class Threshold<br>F1 Optimization]
     G --> H[Embedded Deployment<br>C++ weights.h / STM32H747XI]
 ```
@@ -28,11 +28,11 @@ flowchart TD
 - **Channel Attention**: Per-branch Squeeze-and-Excitation (SE) blocks dynamically weigh branch importance based on morphology.
 - **Dual-Pooling**: Concatenates Adaptive Max-Pooling (peak amplitudes) and Adaptive Average-Pooling (wave morphology) per branch.
 
-### 3. Sensitivity-Preserving Quantization (SP-QAT)
+### 3. Quantization-Aware Training (QAT)
 - **Quantization Scheme**: Uniform symmetric INT8 quantization on weights and activations using Brevitas.
-- **Clinical Constraint**: Retrains the quantized model to ensure that sensitivity on clinically dangerous minority classes (e.g., Ventricular and Supraventricular arrhythmias) drops by no more than 2.0% relative to the unquantized FP32 baseline.
+- **Quantization Guardrail**: The configured QAT validation policy is not a clinical constraint and does not guarantee performance on an independent test set.
 
 ### 4. Edge Hardware Deployment
 - **Target Platform**: Arduino Giga R1 WiFi (STM32H747XI dual-core ARM Cortex-M7 @ 480 MHz).
-- **Firmware Pipeline**: Real-time timer-driven ADC sampling @ 360 Hz, local circular buffer windowing, and low-latency integer inference.
-- **Memory Footprint**: Total model weight storage is < 50 KB, easily fitting into internal SRAM with zero external DRAM dependencies.
+- **Firmware Pipeline**: Timer-driven sampling, circular-buffer windowing, and integer inference are implemented; sustained sampling and target latency remain to be measured.
+- **Memory Footprint**: Measure the exported artifact and runtime memory use for the exact model/configuration and target firmware build; no footprint or latency claim is made here.

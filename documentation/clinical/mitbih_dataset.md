@@ -1,6 +1,6 @@
 # MIT-BIH Database & Preprocessing
 
-The **MIT-BIH Arrhythmia Database** (PhysioNet) is the gold standard benchmark for evaluating automated ECG arrhythmia detection algorithms.
+The **MIT-BIH Arrhythmia Database** (PhysioNet) is a widely used research benchmark for automated ECG arrhythmia detection. It does not replace independent external or prospective clinical validation.
 
 ---
 
@@ -51,7 +51,7 @@ flowchart LR
 
 4. **Patient-Adaptive Baseline Subtraction (`compute_patient_median_template`)**:
    - Computes the patient's individual median Normal beat morphology.
-   - Subtracting idiosyncratic resting morphology suppresses anatomical inter-patient variance, boosting generalization on unseen patient test sets.
+   - This is a preprocessing choice; its effect on unseen-record performance must be measured on validation data and reported rather than assumed.
 
 5. **Label Assignment (`extract_labels`) & Multi-Hot Encoding**:
    - Uses binary search (`np.searchsorted`) to match each window center with the nearest cardiologist annotation within a 12-sample tolerance window ($33.3\text{ ms}$).

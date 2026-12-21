@@ -1,6 +1,6 @@
 # Embedded Multi-Scale ECG Arrhythmia Classifier & Accelerator
 
-> **Real-time, edge-deployable cardiac arrhythmia detection on Arduino Giga R1 (STM32H747XI MCU) using a Quantization-Aware Multi-Scale 1D-CNN trained on the MIT-BIH Arrhythmia Database.**
+> **Experimental ECG classification and embedded-deployment pipeline using a multi-scale 1D-CNN trained on the MIT-BIH Arrhythmia Database.**
 
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
@@ -11,23 +11,26 @@
 
 ## 📌 Overview
 
-This repository provides an end-to-end framework for detecting cardiac arrhythmias on low-power microcontrollers and edge hardware. It includes raw signal ingestion from PhysioNet, clinically validated AAMI EC57 multi-hot windowing, training with Focal Loss and Squeeze-and-Excitation (SE) attention, Sensitivity-Preserving INT8 Quantization-Aware Training (SP-QAT), and automated C++ `weights.h` header exports for embedded microcontroller deployment.
+This repository is an experimental framework for ECG classification and edge deployment. It includes signal ingestion, a project-defined five-output classifier, training with Focal Loss and Squeeze-and-Excitation (SE) attention, quantization-aware training, and C++ `weights.h` export. Standards conformance and clinical performance require independent validation; they are not implied by the implementation.
+
+> **Research prototype only — not for diagnosis, treatment, triage, or other patient-care decisions.** The model has not been established as safe or clinically effective. “200% accuracy” is not a meaningful performance target; results must be measured on prespecified, independently annotated test data. Software tests and synthetic/noise stress checks are not clinical validation.
 
 ```mermaid
 flowchart LR
     A[Dual-Lead ECG<br>MLII + V1 @ 360 Hz] --> B[Preprocessor & RR Extractor<br>256-sample window + RR ratios]
     B --> C[Multi-Scale 1D-CNN<br>k=3, 5, 7 + SE + RR Fusion]
-    C --> D[INT8 Brevitas QAT<br>Sensitivity-Preserving]
-    D --> E[C++ weights.h Export<br>Arduino Giga R1 / STM32H7]
-    E --> F[Real-Time Embedded Inference<br>ARM Cortex-M7 Core]
+    C --> D[Experimental INT8 Brevitas QAT]
+    D --> E[C++ weights.h Export<br>hardware evaluation required]
+    E --> F[Target inference pipeline<br>timing unverified]
 ```
 
 ### Key Highlights
-- **Clinical Standard Compliance**: Strict AAMI EC57 5-class categorization (`Normal`, `Supraventricular`, `Ventricular`, `Bundle_Branch_Block`, `Paced_Other`).
-- **Inter-Patient Splitting**: Canonical *Chazal et al. (2004)* division into DS1 (22 training/validation records) and DS2 (22 test records), strictly excluding paced records (102, 104, 107, 217). Zero patient overlap prevents synthetic accuracy inflation.
-- **Dual-Lead & Timing Fusion**: Simultaneous 2-lead morphology (MLII + V1) fused with local median-normalized pre-RR and post-RR timing ratios to reliably detect premature ectopic beats (PVCs, PACs).
-- **Ultra-Lightweight Embedded Footprint**: Under 50 KB model weights in INT8 format, executing in real time (< 10 ms) on the Arduino Giga R1 Cortex-M7 with zero external DRAM dependencies.
+- **Project Label Schema**: Five output categories are implemented; their mapping is project-specific and is not verified as the AAMI EC57 taxonomy.
+- **Evaluation Target**: Patient-disjoint and external-dataset testing are goals. Verify exact record identities, labels, preprocessing, threshold provenance, and test-set independence for every reported result.
+- **Dual-Lead & Timing Fusion**: The model is designed to combine two-lead morphology with pre-RR and post-RR features; classification performance is not established by this architecture description.
+- **Deployment Target**: Arduino Giga R1 / STM32H7 is a development target. Model size, latency, memory use, and hardware performance require reproducible measurements on the target device.
 - **Bit-Exact Golden Vector Verification**: Automated C++ test harness testing firmware inference against PyTorch / Brevitas golden vectors.
+- **External Data Limitation**: The supplied INCART, NSTDB, and VFDB CSVs contain ECG signal columns but no aligned ground-truth labels. They cannot establish classification accuracy; the current evaluation CLI evaluates the configured MIT-BIH split only.
 
 ---
 
@@ -81,15 +84,15 @@ python3 software/scripts/download_dataset.py --config software/config/config.yam
 
 ### 3. Train Baseline Model (Phase 1)
 
-Train the FP32 Multi-Scale 1D-CNN with inter-patient splitting:
+Train the FP32 Multi-Scale 1D-CNN using the configured record lists. Verify the saved split/cache provenance before interpreting results:
 
 ```bash
 python3 software/scripts/train.py --config software/config/config.yaml
 ```
 
-### 4. Evaluate Performance
+### 4. Evaluate the Configured Test Records
 
-Evaluate on the unseen inter-patient test set:
+Evaluate the configured test records. The output is not an external-dataset or clinical validation result:
 
 ```bash
 python3 software/scripts/evaluate.py \
@@ -99,7 +102,7 @@ python3 software/scripts/evaluate.py \
 
 ### 5. Quantization-Aware Training & Export (Phase 2)
 
-Run INT8 Sensitivity-Preserving QAT and export C++ header (`weights.h`) for the microcontroller:
+Run experimental INT8 QAT and export C++ header (`weights.h`) for the microcontroller:
 
 ```bash
 python3 software/scripts/run_qat.py \

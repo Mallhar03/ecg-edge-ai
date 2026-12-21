@@ -1,18 +1,18 @@
 # Quantization-Aware Training & Deployment Export
 
-To deploy deep neural networks to microcontrollers (MCU) without floating-point units (FPUs) or with tight power/memory budgets, weights and activations must be quantized to 8-bit integers (INT8).
+This document describes experimental quantization and export tooling. Successful quantization or firmware compilation does not establish clinical safety or model accuracy. This project is not for patient-care use.
 
 ---
 
-## 1. Sensitivity-Preserving QAT (SP-QAT)
+## 1. Configured QAT validation guardrail (internal name: SP-QAT)
 
-Quantization introduces precision loss that can degrade sensitivity on rare, life-threatening classes. Our **Sensitivity-Preserving QAT (SP-QAT)** pipeline enforces clinical bounds:
+Quantization can change model performance. The current executable policy and the historical “2.0%” documentation claim do not match. The configuration currently sets `max_sensitivity_drop_pct` to 5.0, and the implementation allows a larger tolerance for the `Normal` class. These are validation-set software guardrails, not clinical bounds or evidence of acceptable performance. Verify the policy, its units, and every class-specific exception before reporting a limit.
 
 ```mermaid
 flowchart LR
     A[FP32 Baseline<br>Trained Checkpoint] --> B[Insert Brevitas<br>INT8 Quantizers]
     B --> C[QAT Fine-Tuning<br>Focal Loss + Low LR]
-    C --> D{Sensitivity Drop<br><= 2.0% per class?}
+    C --> D{Configured validation guardrail met?}
     D -- No --> E[Increase Loss Penalty<br>& Retrain]
     E --> C
     D -- Yes --> F[Export Weights<br>weights.h C++ Header]
@@ -20,7 +20,7 @@ flowchart LR
 
 - **Quantization Backend**: [Brevitas](https://github.com/Xilinx/brevitas) (PyTorch library for uniform integer quantization).
 - **Bitwidth**: Signed INT8 ($\text{int8} \in [-128, 127]$) for weights and activations.
-- **Max Permissible Drop**: Sensitivity for any class must not drop by more than **2.0%** relative to the unquantized FP32 baseline.
+- **Performance claim**: No clinical or held-out-test sensitivity-drop guarantee is made by this training guardrail.
 
 ---
 
