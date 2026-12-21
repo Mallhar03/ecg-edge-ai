@@ -50,11 +50,11 @@ static const float layer_branches_0_bn1_gamma[32] = { ... };
 ```
 
 ### 2. Golden Vector Export (`golden_vectors.h`)
-To ensure mathematical bit-exactness between PyTorch INT8 simulation and MCU C++ execution:
+To generate reference inputs and outputs for comparison with the host C++ inference implementation:
 ```bash
 python software/scripts/export_golden_vectors.py \
   --config software/config/config.yaml \
   --checkpoint software/outputs/checkpoints/best_model.pth \
   --output firmware/tests/golden_vectors/golden_vectors.h
 ```
-This enables the host C++ harness (`firmware/tests/test_inference_golden.cpp`) to verify MCU inference without physical hardware connected.
+The current host C++ harness (`firmware/tests/test_inference_golden.cpp`) uses a permissive pass condition: either the predicted class matches or the maximum logit error is below 0.25. It does not establish bit-exact agreement or classification accuracy, and the prebuilt binary may not reflect current sources. Tighten this check and rebuild before treating its output as firmware validation.
